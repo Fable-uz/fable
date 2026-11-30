@@ -105,9 +105,9 @@ button.g{background:none;color:var(--t);border:1px solid var(--l)}
 .sbody video{max-width:100%;max-height:100%}
 .rl{position:fixed;left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom));overflow-y:auto;scroll-snap-type:y mandatory;background:#000;overscroll-behavior:contain}
 .ri{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;max-width:480px;margin:auto;background:#000;color:#fff;overflow:hidden}
-.rv{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer}
-.rv img,.rv video{width:100%;height:100%;object-fit:contain}
-.rv.ld::after{content:"";position:absolute;width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.rv{position:absolute;inset:0;cursor:pointer}
+.rv img,.rv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.rv.ld::after{content:"";position:absolute;left:50%;top:50%;margin:-17px 0 0 -17px;width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}
 .rbar b{display:block;height:100%;width:0;background:#fff}
@@ -415,7 +415,7 @@ const encodeVideo=(file,onp)=>new Promise((res,rej)=>{
       const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));
       const w=Math.max(2,Math.round(v.videoWidth*k/2)*2),h=Math.max(2,Math.round(v.videoHeight*k/2)*2);
       const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-      v.currentTime=Math.min(0.1,dur/2);await new Promise(r=>{v.onseeked=r});
+      v.currentTime=Math.min(1,dur/3);await new Promise(r=>{v.onseeked=r});
       x.drawImage(v,0,0,w,h);
       const pk=Math.min(1,360/Math.max(w,h)),pc=document.createElement('canvas');
       pc.width=Math.round(w*pk);pc.height=Math.round(h*pk);pc.getContext('2d').drawImage(c,0,0,pc.width,pc.height);
@@ -510,6 +510,9 @@ const deact=id=>{
 };
 const reelsInit=()=>{
   const root=document.querySelector('.rl');if(!root)return;
+  const nv=document.querySelector('.nv');if(nv)root.style.bottom=nv.offsetHeight+'px';
+  const fit=()=>{const h=root.clientHeight;root.querySelectorAll('.ri').forEach(r=>r.style.height=h+'px')};
+  fit();window.onresize=()=>{fit();const el=rCur&&root.querySelector(`[data-id="${rCur}"]`);if(el)el.scrollIntoView()};
   if(rObs)rObs.disconnect();
   rObs=new IntersectionObserver(es=>es.forEach(e=>{
     const id=e.target.dataset.id;
